@@ -2,10 +2,307 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="refresh" content="0; url=/index.html">
-  <title>Volleyball Stars</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f5f0">
+  <meta name="description" content="Discover volleyball: how the game works, what makes the ball special, and the skills and spirit behind every rally.">
+  <title>Volleyball — The Game Beyond the Net</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #17241f;
+      --muted: #64716b;
+      --green: #245c43;
+      --lime: #d7ed78;
+      --paper: #f6f5f0;
+      --line: #dedfd7;
+      --serif: Georgia, "Times New Roman", serif;
+      --sans: "DM Sans", Arial, sans-serif;
+      --display: "Manrope", "DM Sans", Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 88px; }
+    body { margin: 0; color: var(--ink); background: var(--paper); font-family: var(--sans); }
+    a { color: inherit; }
+    img { display: block; width: 100%; }
+    .wrap { width: min(1192px, calc(100% - 64px)); margin-inline: auto; }
+
+    .site-header {
+      height: 78px; display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid rgba(23,36,31,.1); position: relative; z-index: 3;
+    }
+    .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; }
+    .brand-mark {
+      width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%;
+      color: var(--lime); background: var(--green); font-size: 19px;
+    }
+    .brand-name { font: 800 14px/1 var(--display); letter-spacing: .12em; }
+    .brand-name span { font-weight: 500; color: var(--muted); }
+    .nav { display: flex; align-items: center; gap: 32px; }
+    .nav a { font-size: 12px; font-weight: 600; text-decoration: none; color: #48554e; }
+    .nav a:hover, .nav a:focus-visible { color: var(--green); }
+    .nav .nav-cta { padding: 11px 17px; color: white; border-radius: 3px; background: var(--green); }
+    .nav .nav-cta:hover, .nav .nav-cta:focus-visible { color: var(--lime); }
+
+    .hero { display: grid; grid-template-columns: .9fr 1.1fr; gap: 64px; align-items: center; padding-block: 62px 72px; }
+    .eyebrow { display: flex; align-items: center; gap: 10px; margin: 0 0 22px; color: var(--green); font-size: 10px; font-weight: 700; letter-spacing: .17em; text-transform: uppercase; }
+    .eyebrow::before { content: ""; width: 28px; height: 1px; background: currentColor; }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { max-width: 520px; margin-bottom: 22px; font: 500 clamp(54px, 6vw, 82px)/.99 var(--serif); letter-spacing: -.055em; }
+    h1 em { color: var(--green); font-weight: 400; }
+    .hero-copy { max-width: 410px; margin-bottom: 30px; color: var(--muted); font-size: 15px; line-height: 1.8; }
+    .hero-actions { display: flex; align-items: center; gap: 22px; }
+    .button { display: inline-flex; min-height: 46px; align-items: center; justify-content: center; gap: 13px; padding: 0 19px; border-radius: 3px; background: var(--green); color: white; font-size: 12px; font-weight: 700; text-decoration: none; transition: background .2s, transform .2s; }
+    .button:hover { background: #193f2e; transform: translateY(-2px); }
+    .text-link { font-size: 12px; font-weight: 700; text-decoration: none; }
+    .text-link span { padding-left: 5px; color: var(--green); }
+    .hero-image { position: relative; min-height: 448px; }
+    .hero-image img { height: 448px; object-fit: cover; object-position: center 48%; }
+    .image-caption { position: absolute; right: 0; bottom: 0; padding: 12px 16px; background: var(--lime); color: var(--ink); font-size: 10px; font-weight: 700; letter-spacing: .04em; }
+
+    .facts { display: grid; grid-template-columns: repeat(3, 1fr); border-block: 1px solid var(--line); padding-block: 23px; }
+    .fact { display: flex; align-items: center; gap: 14px; padding-inline: 25px; border-right: 1px solid var(--line); }
+    .fact:first-child { padding-left: 0; }
+    .fact:last-child { border: 0; }
+    .fact-number { color: var(--green); font: 500 29px/1 var(--serif); }
+    .fact-label { max-width: 150px; color: var(--muted); font-size: 10px; line-height: 1.5; }
+
+    .section { padding-block: 98px; }
+    .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 32px; margin-bottom: 42px; }
+    .section-heading h2 { max-width: 540px; margin-bottom: 0; font: 500 clamp(38px, 4vw, 54px)/1.08 var(--serif); letter-spacing: -.04em; }
+    .section-heading p { max-width: 350px; margin: 0; color: var(--muted); font-size: 13px; line-height: 1.75; }
+    .intro-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 54px; align-items: center; }
+    .intro-image { position: relative; }
+    .intro-image img { height: 405px; object-fit: cover; }
+    .photo-index { position: absolute; left: 16px; bottom: 16px; padding: 8px 11px; background: var(--paper); color: var(--green); font-size: 10px; font-weight: 700; letter-spacing: .08em; }
+    .intro-copy h3 { margin-bottom: 15px; font: 500 31px/1.2 var(--serif); }
+    .intro-copy > p { color: var(--muted); font-size: 13px; line-height: 1.85; }
+    .principles { margin-top: 28px; border-top: 1px solid var(--line); }
+    .principle { display: grid; grid-template-columns: 36px 1fr; gap: 12px; padding: 15px 0; border-bottom: 1px solid var(--line); }
+    .principle-num { color: var(--green); font: 500 18px/1 var(--serif); }
+    .principle strong { display: block; margin-bottom: 4px; font-size: 12px; }
+    .principle span { color: var(--muted); font-size: 11px; line-height: 1.6; }
+
+    .ball-section { background: #e9eee5; }
+    .ball-layout { display: grid; grid-template-columns: 1.02fr .98fr; gap: 65px; align-items: center; }
+    .ball-image { min-height: 420px; overflow: hidden; background: #dce7dc; }
+    .ball-image svg { display: block; width: 100%; height: 420px; }
+    .ball-copy h2 { margin-bottom: 18px; font: 500 clamp(39px, 4vw, 55px)/1.05 var(--serif); letter-spacing: -.045em; }
+    .ball-copy > p { color: var(--muted); font-size: 13px; line-height: 1.85; }
+    .specs { display: grid; grid-template-columns: 1fr 1fr; gap: 0 22px; margin-top: 28px; border-top: 1px solid #cdd5cb; }
+    .spec { padding: 16px 0; border-bottom: 1px solid #cdd5cb; }
+    .spec strong { display: block; margin-bottom: 5px; color: var(--green); font: 500 20px/1 var(--serif); }
+    .spec span { color: var(--muted); font-size: 10px; line-height: 1.5; }
+
+    .formats { padding-bottom: 106px; }
+    .format-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .format-card { min-height: 310px; padding: 25px; background: #eeede7; }
+    .format-card:nth-child(2) { background: var(--green); color: white; }
+    .format-card:nth-child(2) .format-num, .format-card:nth-child(2) p { color: #d0dfd4; }
+    .format-num { margin-bottom: 55px; color: var(--green); font: 500 15px/1 var(--serif); }
+    .format-card h3 { margin-bottom: 11px; font: 500 27px/1.1 var(--serif); }
+    .format-card p { margin-bottom: 0; color: var(--muted); font-size: 12px; line-height: 1.75; }
+    .callout { display: flex; justify-content: space-between; align-items: center; gap: 30px; padding: 42px 46px; background: var(--lime); }
+    .callout h2 { max-width: 590px; margin: 0; font: 500 clamp(30px, 3.5vw, 43px)/1.1 var(--serif); letter-spacing: -.035em; }
+    .callout .button { flex-shrink: 0; background: var(--ink); }
+    .callout .button:hover { background: var(--green); }
+    footer { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding-block: 28px; color: var(--muted); font-size: 10px; }
+    footer .brand-name { color: var(--ink); font-size: 11px; }
+
+    @media (max-width: 800px) {
+      .wrap { width: min(100% - 40px, 620px); }
+      .site-header { height: 68px; }
+      .nav { gap: 17px; }
+      .nav a { font-size: 11px; }
+      .nav .nav-cta { display: none; }
+      .hero { grid-template-columns: 1fr; gap: 35px; padding-block: 55px 45px; }
+      .hero-image, .hero-image img { min-height: 360px; height: 360px; }
+      .facts { grid-template-columns: 1fr; gap: 0; padding-block: 8px; }
+      .fact, .fact:first-child { min-height: 62px; padding: 10px 0; border-right: 0; border-bottom: 1px solid var(--line); }
+      .fact:last-child { border-bottom: 0; }
+      .fact-label { max-width: none; }
+      .section { padding-block: 70px; }
+      .section-heading { display: block; margin-bottom: 30px; }
+      .section-heading p { margin-top: 16px; }
+      .intro-grid, .ball-layout { grid-template-columns: 1fr; gap: 30px; }
+      .intro-image img { height: 330px; }
+      .ball-layout { gap: 34px; }
+      .ball-image, .ball-image img { min-height: 320px; height: 320px; }
+      .format-grid { grid-template-columns: 1fr; }
+      .format-card { min-height: auto; }
+      .format-num { margin-bottom: 32px; }
+      .callout { align-items: flex-start; flex-direction: column; padding: 30px 25px; }
+      .formats { padding-bottom: 70px; }
+    }
+    @media (max-width: 460px) {
+      .wrap { width: calc(100% - 32px); }
+      .brand-name { font-size: 11px; }
+      .nav { gap: 12px; }
+      .nav a { font-size: 10px; }
+      h1 { font-size: 55px; }
+      .hero-image, .hero-image img { min-height: 290px; height: 290px; }
+      .hero-actions { gap: 15px; }
+      .button { padding-inline: 13px; }
+      .specs { gap: 0 12px; }
+      footer { flex-wrap: wrap; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition-duration: .01ms !important; }
+    }
+  </style>
 </head>
 <body>
-  <p><a href="/index.html">Open Volleyball Stars</a></p>
+  <header class="site-header wrap">
+    <a class="brand" href="#home" aria-label="Volleyball home">
+      <span class="brand-mark" aria-hidden="true">⌁</span>
+      <span class="brand-name">THE VOLLEY<span> GUIDE</span></span>
+    </a>
+    <nav class="nav" aria-label="Main navigation">
+      <a href="#game">The game</a>
+      <a href="#ball">The ball</a>
+      <a href="#formats">Formats</a>
+      <a class="nav-cta" href="#game">Discover volleyball <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero wrap" id="home">
+      <div>
+        <p class="eyebrow">A game of instinct & connection</p>
+        <h1>More than a game. <em>A feeling.</em></h1>
+        <p class="hero-copy">A ball, a net, six players on each side—and a hundred ways to make the moment count. Step into the world of volleyball.</p>
+        <div class="hero-actions">
+          <a class="button" href="#game">Get to know the game <span aria-hidden="true">↓</span></a>
+          <a class="text-link" href="#ball">Meet the ball<span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+      <div class="hero-image">
+        <img src="https://images.unsplash.com/photo-1612872087720-bb876e2e67d1?auto=format&amp;fit=crop&amp;w=1200&amp;q=85" alt="Volleyball players leaping for the ball above the net" fetchpriority="high">
+        <span class="image-caption">READ THE PLAY. TRUST YOUR TEAM.</span>
+      </div>
+    </section>
+
+    <section class="facts wrap" aria-label="Volleyball at a glance">
+      <div class="fact"><span class="fact-number">1895</span><span class="fact-label">The year volleyball was invented in Massachusetts</span></div>
+      <div class="fact"><span class="fact-number">3</span><span class="fact-label">Touches per side to send the ball back over</span></div>
+      <div class="fact"><span class="fact-number">6 × 6</span><span class="fact-label">Players on court in a standard indoor match</span></div>
+    </section>
+
+    <section class="section wrap" id="game">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">The beautiful basics</p>
+          <h2>So, what is volleyball?</h2>
+        </div>
+        <p>Fast, inventive and built on teamwork, volleyball is a sport where every rally is a fresh chance to make something happen.</p>
+      </div>
+      <div class="intro-grid">
+        <div class="intro-image">
+          <img src="https://images.unsplash.com/photo-1592656094267-764a45160876?auto=format&amp;fit=crop&amp;w=1000&amp;q=85" alt="A volleyball match in action on an outdoor court" loading="lazy">
+          <span class="photo-index">01 — THE RALLY</span>
+        </div>
+        <div class="intro-copy">
+          <h3>One net. Two teams. Keep it alive.</h3>
+          <p>Volleyball is a team sport played across a net. The goal is to send the ball into the other team's court and stop it from touching yours. Each rally begins with a serve, then teammates work together to receive, set and attack—usually with no more than three touches before returning the ball.</p>
+          <p>It rewards quick reactions as much as smart decisions. Players rotate positions after winning back the serve, so everyone gets a turn across the court.</p>
+          <div class="principles">
+            <div class="principle"><span class="principle-num">01</span><div><strong>Rally</strong><span>Keep the ball in the air and send it back over the net.</span></div></div>
+            <div class="principle"><span class="principle-num">02</span><div><strong>Three touches</strong><span>Receive, set, attack—the classic rhythm of a team play.</span></div></div>
+            <div class="principle"><span class="principle-num">03</span><div><strong>Score</strong><span>Win a point on every rally. The first team to 25 wins a set, with at least a two-point lead.</span></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section ball-section" id="ball">
+      <div class="ball-layout wrap">
+        <div class="ball-image">
+          <svg viewBox="0 0 800 520" role="img" aria-labelledby="ball-art-title">
+            <title id="ball-art-title">Illustration of a volleyball with curved panels</title>
+            <defs>
+              <radialGradient id="ballFill" cx="34%" cy="28%" r="76%">
+                <stop offset="0" stop-color="#fffef5"/>
+                <stop offset=".72" stop-color="#f4f2dc"/>
+                <stop offset="1" stop-color="#d5d9c2"/>
+              </radialGradient>
+              <filter id="ballShadow" x="-35%" y="-35%" width="170%" height="180%">
+                <feGaussianBlur in="SourceAlpha" stdDeviation="15"/>
+                <feOffset dy="16"/>
+                <feComponentTransfer><feFuncA type="linear" slope=".19"/></feComponentTransfer>
+                <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+              <clipPath id="ballClip"><circle cx="400" cy="250" r="172"/></clipPath>
+            </defs>
+            <ellipse cx="400" cy="423" rx="178" ry="22" fill="#627867" opacity=".14"/>
+            <g filter="url(#ballShadow)">
+              <circle cx="400" cy="250" r="172" fill="url(#ballFill)" stroke="#314c3b" stroke-width="5"/>
+              <g clip-path="url(#ballClip)" fill="none" stroke="#315a43" stroke-width="18" stroke-linecap="round">
+                <path d="M253 125c78 35 113 103 104 202-5 51-27 90-62 121"/>
+                <path d="M430 78c-3 72 33 126 108 163 39 19 75 24 110 18"/>
+                <path d="M291 89c10 61 47 103 110 125 61 21 97 55 108 101 10 41 2 80-23 119"/>
+                <path d="M480 91c-17 53-11 98 18 137 30 39 42 79 36 120"/>
+              </g>
+              <path d="M338 103c21-15 44-23 68-25" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".65"/>
+            </g>
+            <text x="400" y="489" text-anchor="middle" fill="#42614c" font-family="Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="3">BUILT FOR THE NEXT RALLY</text>
+          </svg>
+        </div>
+        <div class="ball-copy">
+          <p class="eyebrow">The heart of every rally</p>
+          <h2>Meet the volleyball.</h2>
+          <p>Light enough to fly, soft enough to play with your hands, and designed to travel true. The panels and bladder work together to give the ball its familiar shape, touch and flight.</p>
+          <div class="specs">
+            <div class="spec"><strong>65–67 cm</strong><span>Circumference of an official indoor ball</span></div>
+            <div class="spec"><strong>260–280 g</strong><span>Official match weight</span></div>
+            <div class="spec"><strong>18 panels</strong><span>A familiar construction for indoor play</span></div>
+            <div class="spec"><strong>Soft touch</strong><span>Made for passing, setting and powerful hits</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section formats wrap" id="formats">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Find your court</p>
+          <h2>One sport. Many ways to play.</h2>
+        </div>
+        <p>From bright indoor arenas to sunlit beaches, the spirit of volleyball travels wherever there's a ball and a team.</p>
+      </div>
+      <div class="format-grid">
+        <article class="format-card">
+          <p class="format-num">01 / INDOOR</p>
+          <h3>Six-a-side</h3>
+          <p>The classic team game on a hard court. Specialised roles, quick rotations and carefully built attacks make every point a team effort.</p>
+        </article>
+        <article class="format-card">
+          <p class="format-num">02 / BEACH</p>
+          <h3>Two-a-side</h3>
+          <p>Played on sand, usually with two players per team. More court to cover, more touches to make—and nowhere to hide from the sun.</p>
+        </article>
+        <article class="format-card">
+          <p class="format-num">03 / SITTING</p>
+          <h3>Para volleyball</h3>
+          <p>A fast-paced, inclusive game played seated on court. Players use their arms to move while keeping part of their torso in contact with the floor.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="callout wrap">
+      <h2>The best point is the one your whole team builds.</h2>
+      <a class="button" href="#home">Back to the beginning <span aria-hidden="true">↑</span></a>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    <a class="brand" href="#home">
+      <span class="brand-mark" aria-hidden="true">⌁</span>
+      <span class="brand-name">THE VOLLEY<span> GUIDE</span></span>
+    </a>
+    <span>A celebration of the game, from first serve to match point.</span>
+  </footer>
 </body>
 </html>
