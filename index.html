@@ -127,6 +127,17 @@
     .action-btn.secondary { width:64px; height:64px; background:linear-gradient(145deg,#5f91ff,#4666bd); }
     .action-name { text-align:center; font-size:9px; font-weight:900; margin-top:5px; color:#dfe7f8; }
     .action-wrap { text-align:center; }
+    .hit-meter {
+      position:absolute; z-index:9; left:50%; top:154px; width:260px; transform:translateX(-50%);
+      padding:8px 10px 10px; border-radius:12px; background:rgba(12,21,48,.78);
+      border:1px solid rgba(255,255,255,.12); opacity:0; transition:.14s ease;
+    }
+    .hit-meter.show { opacity:1; }
+    .hit-meter-copy { display:flex; justify-content:space-between; margin-bottom:6px; font-size:9px; font-weight:900; }
+    .timing-track { height:7px; border-radius:99px; background:rgba(255,255,255,.12); overflow:hidden; }
+    .timing-fill { height:100%; width:100%; border-radius:99px; background:linear-gradient(90deg,#ff6f61,#ffd45a,#61d8ff); transform-origin:left; }
+    .ability-ready { animation:abilityPulse 1s ease-in-out infinite alternate; }
+    @keyframes abilityPulse { from { box-shadow:0 8px 25px rgba(255,212,90,.25); } to { box-shadow:0 8px 35px rgba(255,212,90,.75); } }
     .match-status {
       position:absolute; z-index:9; left:50%; top:112px; transform:translateX(-50%);
       padding:7px 13px; border-radius:999px; background:rgba(12,21,48,.72); border:1px solid rgba(255,255,255,.12);
@@ -205,6 +216,7 @@
       <button class="nav-btn" data-panel="ranked"><span class="icon">🏆</span><span class="label">RANKED</span></button>
       <button class="nav-btn" data-panel="missions"><span class="icon">🎯</span><span class="label">MISSIONS</span><span class="badge">3</span></button>
       <button class="nav-btn" data-panel="locker"><span class="icon">👕</span><span class="label">LOCKER</span></button>
+      <button class="nav-btn" data-panel="shop"><span class="icon">🛍️</span><span class="label">SHOP</span></button>
       <button class="nav-btn" data-panel="trophy"><span class="icon">📊</span><span class="label">STATS</span></button>
     </nav>
 
@@ -220,12 +232,17 @@
     <div class="player-roster" id="playerRoster" title="Choose a volleyball star"></div>
 
     <div class="match-status" id="matchStatus">YOUR SERVE</div>
+    <div class="hit-meter" id="hitMeter">
+      <div class="hit-meter-copy"><span>SPACE TO HIT</span><span id="hitProgress">0 / 10 HITS</span></div>
+      <div class="timing-track"><div class="timing-fill" id="timingFill"></div></div>
+    </div>
 
     <div class="match-center">
       <div class="action-wrap"><button class="action-btn" id="moveLeft" title="Move left">←</button><div class="action-name">MOVE</div></div>
       <div class="action-wrap"><button class="action-btn secondary" id="jumpBtn" title="Jump">↑</button><div class="action-name">JUMP</div></div>
       <div class="action-wrap"><button class="action-btn primary" id="spikeBtn" title="Spike">⚡</button><div class="action-name">SPIKE</div></div>
       <div class="action-wrap"><button class="action-btn" id="moveRight" title="Move right">→</button><div class="action-name">MOVE</div></div>
+      <div class="action-wrap"><button class="action-btn" id="abilityBtn" title="Use equipped ability">✦</button><div class="action-name" id="abilityName">ABILITY</div></div>
     </div>
 
     <div class="panel" id="panel">
@@ -244,10 +261,15 @@
     let W = 0, H = 0, dpr = 1;
 
     const state = {
-      playerX: 0.37, playerY: 0, opponentX: 0.68, opponentY: 0,
+      playerX: 0.37, playerY: 0, teammateX: 0.22, teammateY: 0,
+      opponentX: 0.68, opponentY: 0, opponentTwoX: 0.82, opponentTwoY: 0,
       ballX: 0.37, ballY: 0.43, ballVX: 0.0012, ballVY: -0.009,
       scoreA: 12, scoreB: 10, seconds: 168, serve: true,
-      jumping: false, jumpT: 0, celebrating: false, message: 'YOUR SERVE'
+      jumping: false, jumpT: 0, teammateJumping: false, teammateJumpT: 0, celebrating: false, message: 'YOUR SERVE',
+      timing: false, timingStart: 0, hitCount: 0, abilityReady: false,
+      equippedAbility: 'Power Spike', coins: 12480,
+      ownedAbilities: ['Power Spike'], ownedSkins: ['Classic Blue'], ownedBackgrounds: ['Beach Arena'],
+      activeSkin: 'Classic Blue', activeBackground: 'Beach Arena'
     };
 
     const blueRoster = [
@@ -261,6 +283,19 @@
       { name:'Kim Yeon-koung', short:'KIM', number:'10', avatar:'🇰🇷', skin:'#d49a72', hair:'#20202a' }
     ];
     let selectedBlue = 0;
+
+    try {
+      const saved=JSON.parse(localStorage.getItem('volleyballStarsShop')||'{}');
+      if(saved.coins!==undefined) state.coins=saved.coins;
+      if(saved.ownedAbilities) state.ownedAbilities=saved.ownedAbilities;
+      if(saved.ownedSkins) state.ownedSkins=saved.ownedSkins;
+      if(saved.ownedBackgrounds) state.ownedBackgrounds=saved.ownedBackgrounds;
+      if(saved.equippedAbility) state.equippedAbility=saved.equippedAbility;
+      if(saved.activeSkin) state.activeSkin=saved.activeSkin;
+      if(saved.activeBackground) state.activeBackground=saved.activeBackground;
+    } catch (_) {}
+    document.getElementById('coins').textContent=state.coins.toLocaleString();
+    document.getElementById('abilityName').textContent=state.equippedAbility.toUpperCase();
 
     function resize() {
       dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -299,7 +334,13 @@
       const bottomW = W*0.93, bottomX = (W-bottomW)/2;
 
       const sky = ctx.createLinearGradient(0,0,0,horizon);
-      sky.addColorStop(0,'#77bdf0'); sky.addColorStop(.75,'#b9e8ee'); sky.addColorStop(1,'#f7e6bd');
+      if(state.activeBackground==='Sunset Court') {
+        sky.addColorStop(0,'#6659a8'); sky.addColorStop(.72,'#f49a78'); sky.addColorStop(1,'#ffd89c');
+      } else if(state.activeBackground==='Neon Court') {
+        sky.addColorStop(0,'#16152f'); sky.addColorStop(.72,'#313c70'); sky.addColorStop(1,'#6c5a88');
+      } else {
+        sky.addColorStop(0,'#77bdf0'); sky.addColorStop(.75,'#b9e8ee'); sky.addColorStop(1,'#f7e6bd');
+      }
       ctx.fillStyle=sky; ctx.fillRect(0,0,W,horizon);
 
       ctx.fillStyle='rgba(255,255,255,.32)';
@@ -357,21 +398,40 @@
     }
 
     function drawNet(horizon) {
-      const left = W*.31, right=W*.69;
-      const yTop=horizon*.82, yBottom=horizon+18;
+      const topX=W*.5;
+      const topY=horizon;
+      const bottomY=H;
+
       ctx.fillStyle='#26344d';
-      ctx.fillRect(left-4,yTop-12,8,yBottom-yTop+30);
-      ctx.fillRect(right-4,yTop-12,8,yBottom-yTop+30);
+      ctx.fillRect(topX-6,topY-26,12,bottomY-topY+32);
+
       ctx.fillStyle='#d9edf2';
-      ctx.fillRect(left,yTop,right-left,5);
+      ctx.fillRect(topX-2,topY,4,bottomY-topY);
       ctx.strokeStyle='rgba(236,247,249,.68)';
       ctx.lineWidth=1;
-      for(let x=left;x<=right;x+=18) { ctx.beginPath();ctx.moveTo(x,yTop+5);ctx.lineTo(x,yBottom);ctx.stroke(); }
-      for(let y=yTop+12;y<yBottom;y+=10) { ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(right,y);ctx.stroke(); }
-      ctx.strokeStyle='#ff6e63'; ctx.lineWidth=4;
-      ctx.beginPath();ctx.moveTo(left,yTop);ctx.lineTo(right,yTop);ctx.stroke();
-      ctx.fillStyle='#fff'; ctx.font='700 11px sans-serif'; ctx.textAlign='center';
-      ctx.fillText('VOLLEYBALL STARS',W*.5,yTop-7);
+
+      for(let x=-W*.22;x<=W*.22;x+=18) {
+        const topOffset=x*.18;
+        const bottomOffset=x;
+        ctx.beginPath();
+        ctx.moveTo(topX+topOffset,topY);
+        ctx.lineTo(topX+bottomOffset,bottomY);
+        ctx.stroke();
+      }
+      for(let y=topY+18;y<bottomY;y+=18) {
+        const spread=(y-topY)/(bottomY-topY);
+        ctx.beginPath();
+        ctx.moveTo(topX-W*.24*spread,y);
+        ctx.lineTo(topX+W*.24*spread,y);
+        ctx.stroke();
+      }
+
+      ctx.strokeStyle='#ff6e63'; ctx.lineWidth=5;
+      ctx.beginPath();ctx.moveTo(topX,topY);ctx.lineTo(topX,bottomY);ctx.stroke();
+      ctx.fillStyle='#26344d';
+      ctx.beginPath();ctx.roundRect(topX-42,topY-34,84,18,9);ctx.fill();
+      ctx.fillStyle='#fff'; ctx.font='700 9px sans-serif'; ctx.textAlign='center';
+      ctx.fillText('VOLLEYBALL STARS',topX,topY-21);
     }
 
     function project(x, y, ground=true) {
@@ -463,13 +523,59 @@
       }
       if(state.ballY<.02) state.ballVY=Math.abs(state.ballVY)*.82;
 
-      if(state.ballX>.51 && state.ballX<.82) {
-        const dx=Math.abs(state.ballX-state.opponentX);
-        if(dx<.09 && state.ballY>.48 && state.ballY<.72) {
-          state.ballVX=-.004-(Math.random()*.002);
-          state.ballVY=-.009-Math.random()*.003;
-          state.ballX=.49;
+      const playerDistance=Math.abs(state.ballX-state.playerX);
+      if(!state.timing && playerDistance<.09 && state.ballY>.57 && state.ballY<.68) {
+        state.timing=true;
+        state.timingStart=performance.now();
+        document.getElementById('hitMeter').classList.add('show');
+      }
+      if(state.timing) {
+        const elapsed=performance.now()-state.timingStart;
+        const remaining=Math.max(0,1-elapsed/650);
+        const timingFill=document.getElementById('timingFill');
+        timingFill.style.transform=`scaleX(${remaining})`;
+        if(elapsed>=650) missHit();
+      }
+
+      const rightBallTarget=state.ballX>.66?state.opponentTwoX:state.opponentX;
+      const botTargetX=Math.max(.52,Math.min(.94,rightBallTarget+(state.ballX-rightBallTarget)*.25));
+      if(state.ballX>.52) {
+        if(state.ballX>.66) {
+          state.opponentTwoX+=(botTargetX-state.opponentTwoX)*.025;
+          const dx=Math.abs(state.ballX-state.opponentTwoX);
+          if(dx<.09 && state.ballY>.48 && state.ballY<.72) {
+            state.ballVX=-.004-(Math.random()*.002);
+            state.ballVY=-.009-Math.random()*.003;
+            state.ballX=.49;
+          }
+        } else {
+          state.opponentX+=(botTargetX-state.opponentX)*.025;
+          const dx=Math.abs(state.ballX-state.opponentX);
+          if(dx<.09 && state.ballY>.48 && state.ballY<.72) {
+            state.ballVX=-.004-(Math.random()*.002);
+            state.ballVY=-.009-Math.random()*.003;
+            state.ballX=.49;
+          }
         }
+      }
+
+      if(state.ballX<.50) {
+        const teammateTarget=Math.max(.08,Math.min(.48,state.ballX+(state.ballX<.32?-0.03:0.03)));
+        state.teammateX+=(teammateTarget-state.teammateX)*.032;
+        const teammateDx=Math.abs(state.ballX-state.teammateX);
+        if(teammateDx<.10 && state.ballY>.42 && state.ballY<.68 && state.ballVX<0 && !state.teammateJumping) {
+          state.teammateJumping=true;
+          state.teammateJumpT=.1;
+        }
+        if(teammateDx<.10 && state.ballY>.48 && state.ballY<.74 && state.ballVX<0) {
+          state.ballVX=.006+(Math.random()*.003);
+          state.ballVY=-.008-Math.random()*.003;
+          state.ballX=Math.max(.52,state.teammateX+.08);
+          burst('#397de1');
+        }
+      } else {
+        const teammateHome=.22+Math.sin(Date.now()/2200)*.05;
+        state.teammateX+=(teammateHome-state.teammateX)*.012;
       }
 
       if(state.jumping) {
@@ -477,8 +583,19 @@
         state.playerY=Math.sin(state.jumpT)*.22;
         if(state.jumpT>=Math.PI) { state.jumping=false;state.jumpT=0;state.playerY=0; }
       }
-      const target=.62+Math.sin(Date.now()/1600)*.04;
-      state.opponentX += (target-state.opponentX)*.008;
+      if(state.teammateJumping) {
+        state.teammateJumpT+=.055;
+        state.teammateY=Math.sin(state.teammateJumpT)*.22;
+        if(state.teammateJumpT>=Math.PI) {
+          state.teammateJumping=false;
+          state.teammateJumpT=0;
+          state.teammateY=0;
+        }
+      }
+      const backTarget=.62+Math.sin(Date.now()/1600)*.04;
+      const frontTarget=.82+Math.sin(Date.now()/1900)*.05;
+      if(state.ballX>.66) state.opponentX+=(backTarget-state.opponentX)*.006;
+      if(state.ballX<=.66) state.opponentTwoX+=(frontTarget-state.opponentTwoX)*.006;
     }
 
     function scorePoint(who) {
@@ -490,26 +607,84 @@
       burst(who==='BLUE STARS'?'#ffd45a':'#ff6f61');
       if(who==='BLUE STARS') {
         showToast('+25 XP  ·  +40 coins');
-        document.getElementById('coins').textContent=(12480+40).toLocaleString();
+        state.coins+=40;
+        document.getElementById('coins').textContent=state.coins.toLocaleString();
+        saveShop();
       }
       setTimeout(resetPoint,1200);
     }
     function resetPoint() {
       state.celebrating=false;
-      state.playerX=.37; state.opponentX=.68;
+      state.playerX=.37; state.teammateX=.22; state.teammateY=0;
+      state.opponentX=.68; state.opponentTwoX=.82;
       state.ballX=.37; state.ballY=.43;
       state.ballVX=.0012; state.ballVY=-.009;
       setStatus('YOUR SERVE');
     }
     function setStatus(text) { state.message=text; document.getElementById('matchStatus').textContent=text; }
 
+    function hitBall() {
+      if(!state.timing) return;
+      const elapsed=performance.now()-state.timingStart;
+      const perfect=elapsed>=300 && elapsed<=470;
+      if(perfect) {
+        state.hitCount=Math.min(10,state.hitCount+1);
+        document.getElementById('hitProgress').textContent=`${state.hitCount} / 10 HITS`;
+        if(state.hitCount===10) {
+          state.abilityReady=true;
+          document.getElementById('abilityBtn').classList.add('ability-ready');
+          showToast('ABILITY READY! Press the ability button');
+        } else {
+          showToast(perfect?'Perfect hit!':'Nice hit!');
+        }
+        burst(perfect?'#ffd45a':'#61d8ff');
+        state.ballVX=.007+Math.random()*.002;
+        state.ballVY=-.007-Math.random()*.003;
+        state.ballX=Math.max(.52,state.playerX+.10);
+        jump();
+      } else {
+        missHit();
+        return;
+      }
+      state.timing=false;
+      document.getElementById('hitMeter').classList.remove('show');
+      document.getElementById('timingFill').style.transform='scaleX(1)';
+    }
+    function missHit() {
+      if(!state.timing) return;
+      state.timing=false;
+      document.getElementById('hitMeter').classList.remove('show');
+      document.getElementById('timingFill').style.transform='scaleX(1)';
+      state.ballVX=-.004-Math.random()*.002;
+      state.ballVY=.003;
+      showToast('MISS! Wait for the ball to reach you');
+    }
+    function useAbility() {
+      if(!state.abilityReady) {
+        showToast(`${10-state.hitCount} more hits to charge ${state.equippedAbility}`);
+        return;
+      }
+      state.hitCount=0;
+      state.abilityReady=false;
+      document.getElementById('hitProgress').textContent='0 / 10 HITS';
+      document.getElementById('abilityBtn').classList.remove('ability-ready');
+      if(state.equippedAbility==='Power Spike') {
+        state.ballVX=.012; state.ballVY=-.010; state.ballX=Math.max(.52,Math.max(state.playerX+.08,.52));
+      } else if(state.equippedAbility==='Sky Jump') {
+        state.jumping=true; state.jumpT=.1; state.ballVY=-.013;
+      } else {
+        state.ballVX=.009; state.ballVY=.002; state.ballX=.85;
+      }
+      showToast(`${state.equippedAbility} activated!`);
+      burst('#a88cff');
+    }
     function jump() {
       if(!state.jumping) { state.jumping=true; state.jumpT=.1; }
     }
     function spike() {
       jump();
       if(state.ballX>state.playerX-.12 && state.ballX<state.playerX+.18 && state.ballY>.25) {
-        state.ballVX=.005+Math.random()*.002; state.ballVY=.002;
+        state.ballVX=.006+Math.random()*.002; state.ballVY=-.004-Math.random()*.002;
         state.ballX=state.playerX+.05;
         showToast('Power spike!  +25 XP');
         burst('#61d8ff');
@@ -533,12 +708,14 @@
 
     document.getElementById('jumpBtn').addEventListener('click',jump);
     document.getElementById('spikeBtn').addEventListener('click',spike);
+    document.getElementById('abilityBtn').addEventListener('click',useAbility);
     document.getElementById('moveLeft').addEventListener('click',()=>state.playerX=Math.max(.16,state.playerX-.045));
     document.getElementById('moveRight').addEventListener('click',()=>state.playerX=Math.min(.48,state.playerX+.045));
     window.addEventListener('keydown',e=>{
       if(e.key==='ArrowLeft'||e.key.toLowerCase()==='a') state.playerX=Math.max(.16,state.playerX-.035);
       if(e.key==='ArrowRight'||e.key.toLowerCase()==='d') state.playerX=Math.min(.48,state.playerX+.035);
-      if(e.key===' '||e.key==='ArrowUp'||e.key.toLowerCase()==='w') jump();
+      if(e.code==='Space') { e.preventDefault(); hitBall(); }
+      if(e.key==='ArrowUp'||e.key.toLowerCase()==='w') jump();
       if(e.key.toLowerCase()==='x') spike();
     });
 
@@ -557,10 +734,12 @@
       drawCourt();
       const blue=blueRoster[selectedBlue];
       const red=redRoster[0];
-      drawPlayer(.30,.58,'#397de1',blue.skin,blue.hair,blue.short,blue.number,false);
-      drawPlayer(state.playerX,.78,'#5a91ee',blue.skin,blue.hair,blue.short,blue.number,false);
-      drawPlayer(.70,.58,'#e0525c',red.skin,red.hair,red.short,red.number,true);
-      drawPlayer(state.opponentX,.78,'#ff7168',red.skin,red.hair,red.short,red.number,true);
+      const shirtBySkin={ 'Classic Blue':'#5a91ee','Sunset Jersey':'#f58a62','Cyber Jersey':'#805fff','Midnight Blue':'#263b78' };
+      const activeShirt=shirtBySkin[state.activeSkin]||'#5a91ee';
+      drawPlayer(state.teammateX,.58-state.teammateY,'#397de1',blue.skin,blue.hair,blue.short,blue.number,false);
+      drawPlayer(state.playerX,.78,activeShirt,blue.skin,blue.hair,blue.short,blue.number,false);
+      drawPlayer(state.opponentX,.58,'#e0525c',red.skin,red.hair,red.short,red.number,true);
+      drawPlayer(state.opponentTwoX,.78,'#ff7168',red.skin,red.hair,red.short,red.number,true);
       drawBall();
       requestAnimationFrame(animate);
     }
@@ -592,6 +771,9 @@
         ['🏐','Ball Skins','Equip effects and volleyballs'],
         ['🎉','Celebrations','Victory dances and emotes']
       ],
+      shop:[
+        ['🛍️','Shop','Buy abilities, jerseys and courts']
+      ],
       trophy:[
         ['📊','Match Stats','Win rate · 68%'],
         ['🏐','Match History','View your latest 20 matches'],
@@ -600,12 +782,60 @@
       ]
     };
     const panel=document.getElementById('panel'), grid=document.getElementById('modeGrid');
+    const shopCatalog=[
+      {category:'ability', name:'Sky Jump', icon:'🪽', price:1800, detail:'Jump higher and launch the ball upward'},
+      {category:'ability', name:'Meteor Hit', icon:'☄️', price:2400, detail:'Send a steep, high-speed smash'},
+      {category:'skin', name:'Sunset Jersey', icon:'🌅', price:900, detail:'Warm coral and gold jersey'},
+      {category:'skin', name:'Cyber Jersey', icon:'🤖', price:1400, detail:'Electric violet performance jersey'},
+      {category:'skin', name:'Midnight Blue', icon:'🌙', price:1100, detail:'Dark blue alternate jersey'},
+      {category:'background', name:'Sunset Court', icon:'🌇', price:1600, detail:'Gold sky over the volleyball court'},
+      {category:'background', name:'Neon Court', icon:'🌃', price:2200, detail:'A futuristic arena under the lights'}
+    ];
+    function saveShop() {
+      localStorage.setItem('volleyballStarsShop',JSON.stringify({
+        coins:state.coins,ownedAbilities:state.ownedAbilities,ownedSkins:state.ownedSkins,
+        ownedBackgrounds:state.ownedBackgrounds,equippedAbility:state.equippedAbility,
+        activeSkin:state.activeSkin,activeBackground:state.activeBackground
+      }));
+    }
+    function openShop() {
+      grid.innerHTML=shopCatalog.map((item,index)=>{
+        const owned=(item.category==='ability'?state.ownedAbilities:item.category==='skin'?state.ownedSkins:state.ownedBackgrounds).includes(item.name);
+        const active=item.category==='ability'?state.equippedAbility===item.name:item.category==='skin'?state.activeSkin===item.name:state.activeBackground===item.name;
+        const action=active?'Equipped':owned?'Equip':`${item.price.toLocaleString()} coins`;
+        return `<button class="mode-card" data-shop="${index}"><span class="mode-icon">${item.icon}</span><strong>${item.name}</strong><small>${item.detail}</small><small><b>${action}</b></small></button>`;
+      }).join('');
+      grid.querySelectorAll('[data-shop]').forEach(card=>card.addEventListener('click',()=>buyOrEquip(Number(card.dataset.shop))));
+      panel.classList.add('open');
+    }
+    function buyOrEquip(index) {
+      const item=shopCatalog[index];
+      const ownedList=item.category==='ability'?state.ownedAbilities:item.category==='skin'?state.ownedSkins:state.ownedBackgrounds;
+      const owned=ownedList.includes(item.name);
+      if(!owned) {
+        if(state.coins<item.price) { showToast('Not enough coins'); return; }
+        state.coins-=item.price;
+        ownedList.push(item.name);
+        document.getElementById('coins').textContent=state.coins.toLocaleString();
+        showToast(`${item.name} purchased`);
+      } else {
+        showToast(`${item.name} equipped`);
+      }
+      if(item.category==='ability') {
+        state.equippedAbility=item.name;
+        document.getElementById('abilityName').textContent=item.name.toUpperCase();
+      } else if(item.category==='skin') state.activeSkin=item.name;
+      else state.activeBackground=item.name;
+      saveShop();
+      openShop();
+    }
     function openPanel(type) {
       document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.panel===type));
       document.getElementById('modalTitle').textContent={
         play:'Choose a match',ranked:'Competitive Arena',missions:'Daily & weekly missions',
-        locker:'Locker & customization',trophy:'Player profile'
+        locker:'Locker & customization',shop:'Star Shop',trophy:'Player profile'
       }[type];
+      if(type==='shop') { openShop(); return; }
       grid.innerHTML=panels[type].map(a=>`<button class="mode-card"><span class="mode-icon">${a[0]}</span><strong>${a[1]}</strong><small>${a[2]}</small></button>`).join('');
       grid.querySelectorAll('.mode-card').forEach(card=>card.addEventListener('click',()=>{
         panel.classList.remove('open'); showToast(card.querySelector('strong').textContent+' selected');
